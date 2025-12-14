@@ -1,29 +1,28 @@
+from django.conf import settings
+from statements.services.pdf_service import generate_pdf
+from statements.services.statement_service import get_monthly_statement
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from statements.services.statement_service import get_monthly_statement
-from statements.services.pdf_service import generate_pdf
 
 class GenerateStatementAPIView(APIView):
-
     def post(self, request):
-        account_number = request.data.get("account_number")
-        month = request.data.get("month")
-        year = request.data.get("year")
-
         try:
-            account, transactions = get_monthly_statement(
-                account_number, month, year
-            )
-        except:
-            return Response(
-                {"error": "Invalid account or data"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            account_number = request.data.get("account_number")
+            month = request.data.get("month")
+            year = int(request.data.get("year"))
 
-        pdf_file = generate_pdf(account, transactions, month, year)
+            account, transactions = get_monthly_statement(account_number, month, year)
 
-        return Response({
-            "status": "success",
-            "download_url": f"https://yourdomain.com/media/{pdf_file}"
-        })
+            pdf_file = generate_pdf(account, transactions, month, year)
+
+            # ✅ Build absolute URL for the file
+            download_url = request.build_absolute_uri(settings.MEDIA_URL + pdf_file)
+
+            return Response({
+                "status": "success",
+                "download_url": download_url
+            })
+
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
