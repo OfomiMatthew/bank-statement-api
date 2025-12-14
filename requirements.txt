@@ -2,6 +2,8 @@ asgiref==3.11.0
 charset-normalizer==3.4.4
 Django==5.2.9
 djangorestframework==3.16.1
+gunicorn==23.0.0
+packaging==25.0
 pillow==12.0.0
 python-dateutil==2.9.0.post0
 reportlab==4.4.6
